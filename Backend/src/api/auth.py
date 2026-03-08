@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 import os
 
-router = APIRouter()
+authRouter = APIRouter()
 
 load_dotenv()
 ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES")
@@ -23,7 +23,7 @@ class AuthResponse(BaseModel):
     refresh_token: str
     expires_in: int
 
-@router.post("/register")
+@authRouter.post("/register")
 async def register(login_data:LoginRequest,db:Session = Depends(get_db)):
     hashed_password = hashpw(login_data.password.encode(),gensalt())
     new_user = User(username=login_data.username,password_hash=hashed_password.decode())
@@ -36,7 +36,7 @@ async def register(login_data:LoginRequest,db:Session = Depends(get_db)):
         print(f"Error: {e}")
         raise HTTPException(status_code=400,detail="User_already_exists")
     return None
-@router.post("/login",response_model=AuthResponse)
+@authRouter.post("/login",response_model=AuthResponse)
 async def login(login_data:LoginRequest,db:Session = Depends(get_db)):
     user:User|None = db.query(User).filter(User.username==login_data.username).first()
     if user is None or not checkpw(login_data.password.encode(),user.password_hash.encode()):
@@ -48,3 +48,4 @@ async def login(login_data:LoginRequest,db:Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=400,detail="Couldnt create refresh token")
     return AuthResponse(access_token=access_token,refresh_token=refresh_token,expires_in=int(ACCESS_TOKEN_EXPIRE_MINUTES))
+
