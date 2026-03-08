@@ -1,6 +1,6 @@
 import {useAuth} from "../store/AuthContext.tsx";
 import {Outlet, useNavigate} from "react-router-dom";
-import {AppShell, Box, Button, Container, Group, Image, Menu} from "@mantine/core";
+import {AppShell, Box, Button, Container, Image, Menu} from "@mantine/core";
 
 export default function AppShellLayout(){
     const {username,logout} = useAuth();
@@ -23,7 +23,20 @@ export default function AppShellLayout(){
                     zIndex: 100,
                 }}
             >
-                <Group justify="space-between" style={{ flex: 1 }} wrap={"nowrap"}>
+                <Box
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        width: "100%",
+                    }}
+                >
+                    <Box
+                        onClick={() => navigate("/")}
+                        style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
+                    >
+                        <Image src={"/vite.svg"} h={35} w={35} fit={"contain"} />
+                    </Box>
                     <Menu shadow={"md"} width={200}>
                         <Menu.Target>
                             <Button variant={"filled"} color="dark" size={"sm"}>
@@ -31,22 +44,16 @@ export default function AppShellLayout(){
                             </Button>
                         </Menu.Target>
                         <Menu.Dropdown>
-                            <Menu.Item onClick={()=>{navigate(`/profile/${username}`)}}>
+                            <Menu.Item onClick={() => {navigate(`/profile/${username}`)}}>
                                 Profile
                             </Menu.Item>
                             <Menu.Divider />
-                            <Menu.Item onClick={()=>handleLogout()}>
+                            <Menu.Item onClick={() => handleLogout()}>
                                 Logout
                             </Menu.Item>
                         </Menu.Dropdown>
                     </Menu>
-                    <Box
-                        onClick={() => navigate("/")}
-                        style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
-                    >
-                        <Image src={"/vite.svg"} h={35} w={35} fit={"contain"} />
-                    </Box>
-                </Group>
+                </Box>
             </AppShell.Header>
         <AppShell.Main bg={"#242424"}>
             <Container size={"lg"} pt={"xl"}>
