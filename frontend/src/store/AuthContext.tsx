@@ -1,5 +1,6 @@
 import {createContext, type ReactNode, useContext, useEffect, useState} from 'react'
 import  {apiLogin,apiDeleteAccount, apiLogout, apiRegister} from '../api/auth'
+import {Base64} from "js-base64";
 
 interface AuthState{
     username:string | null;
@@ -21,6 +22,7 @@ export function AuthProvider({children}:{children: ReactNode}) {
         accessToken: localStorage.getItem('access_token'),
         refreshToken: localStorage.getItem('refresh_token'),
     }));
+
     useEffect(()=>{
         if(state.accessToken){
             localStorage.setItem('access_token',state.accessToken)
@@ -40,8 +42,9 @@ export function AuthProvider({children}:{children: ReactNode}) {
     },[state])
     const login = async (username:string,password:string)=>{
         const tokens = await apiLogin(username,password)
+        const user = Base64.encode(username);
         setState({
-            username,
+            username:user,
             accessToken: tokens.access_token,
             refreshToken: tokens.refresh_token,
         })
@@ -52,8 +55,9 @@ export function AuthProvider({children}:{children: ReactNode}) {
     };
 
     const logout = async () => {
-        if (state.refreshToken) {
-            await apiLogout(state.refreshToken);
+        const token=localStorage.getItem('refresh_token')
+        if (state.username&&token) {
+            await apiLogout(state.username,token);
         }
         setState({ username: null, accessToken: null, refreshToken: null });
     };

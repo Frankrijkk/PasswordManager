@@ -7,3 +7,4 @@ gunicorn
 uvicorn
 python-jose[cryptography]
 psycopg2-binary
+python-multipart

@@ -23,7 +23,7 @@ export default function Register() {
             }}
     })
     return (
-        <Container size={420} my="xl">
+        <Container size={420} my="xl" bg={"#242424"}>
             <Title ta="center">Super password manager</Title>
             <Paper withBorder shadow="md" p="lg" mt="lg" radius="md">
                 <form onSubmit={handleSubmit}>

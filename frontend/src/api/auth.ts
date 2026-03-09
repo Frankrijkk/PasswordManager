@@ -15,13 +15,13 @@ export async function apiRegister(username:string,password:string):Promise<void>
 }
 export async function apiRefresh(username:string,refreshToken:string):Promise<TokenResponse>{
     const {data} = await api.post<TokenResponse>('/refresh',{
-        username,
+        username:username,
         refresh_token:refreshToken
     })
     return data
 }
-export async function apiLogout(refreshToken:string):Promise<void>{
-    await api.post('/logout',{refresh_token:refreshToken});
+export async function apiLogout(username:string,refreshToken:string):Promise<void>{
+    await api.post('/logout',{username:username,refresh_token:refreshToken});
 }
 export async function apiDeleteAccount(username:string):Promise<void>{
     await api.post('/delete-account',{username});

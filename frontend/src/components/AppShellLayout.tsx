@@ -1,6 +1,8 @@
 import {useAuth} from "../store/AuthContext.tsx";
 import {Outlet, useNavigate} from "react-router-dom";
-import {AppShell, Box, Button, Container, Image, Menu} from "@mantine/core";
+import {AppShell, Box, Button, Container, Group, Image, Menu} from "@mantine/core";
+import {Base64} from "js-base64";
+import {useEffect, useState} from "react";
 
 export default function AppShellLayout(){
     const {username,logout} = useAuth();
@@ -8,6 +10,13 @@ export default function AppShellLayout(){
     const handleLogout= async()=>{
         await logout();
     }
+    const [user,setUser]=useState(username)
+    useEffect(() => {
+        if (username){
+        setUser(Base64.decode(username))
+    }
+    }, []);
+
     return(
         <AppShell
             header={{height:60}}
@@ -16,13 +25,9 @@ export default function AppShellLayout(){
                 >
             <AppShell.Header
                 px={"md"}
-                style={{
-                    display: "flex",
-                    backgroundColor: "white",
-                    borderBottom: "1px solid #e9ecef",
-                    zIndex: 100,
-                }}
+                bg={"gray"}
             >
+                <Group h={"100%"} justify={"space-between"}>
                 <Box
                     style={{
                         display: "flex",
@@ -37,14 +42,14 @@ export default function AppShellLayout(){
                     >
                         <Image src={"/vite.svg"} h={35} w={35} fit={"contain"} />
                     </Box>
-                    <Menu shadow={"md"} width={200}>
+                    <Menu shadow={"md"} width={200} position={"bottom-end"} >
                         <Menu.Target>
                             <Button variant={"filled"} color="dark" size={"sm"}>
-                                {username}
+                                {user}
                             </Button>
                         </Menu.Target>
                         <Menu.Dropdown>
-                            <Menu.Item onClick={() => {navigate(`/profile/${username}`)}}>
+                            <Menu.Item  onClick={() => {navigate(`/profile/${username}`)}}>
                                 Profile
                             </Menu.Item>
                             <Menu.Divider />
@@ -54,9 +59,15 @@ export default function AppShellLayout(){
                         </Menu.Dropdown>
                     </Menu>
                 </Box>
+                    </Group>
             </AppShell.Header>
-        <AppShell.Main bg={"#242424"}>
-            <Container size={"lg"} pt={"xl"}>
+        <AppShell.Main display="flex" bg={"#242424"} style={{
+            flexDirection:'column',
+            alignItems:'center',
+            justifyContent:'center',
+            minHeight:'calc(100vh-var(--app-shhell-header-height))'
+        }}>
+            <Container size={"lg"} pt={"xl"} bg={"#242424"}>
                 <Outlet />
             </Container>
         </AppShell.Main>

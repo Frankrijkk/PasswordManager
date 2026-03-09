@@ -21,7 +21,7 @@ services:
       - DATABASE_URL=postgresql://user:password123@db:5432/my_database
       - SECRET_KEY=student:pjatk
       - ALGORITHM=HS256
-      - ACCESS_TOKEN_EXPIRE_MINUTES=10
+      - ACCESS_TOKEN_EXPIRE_MINUTES=1
     depends_on:
       - db
   frontend:

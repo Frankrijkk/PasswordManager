@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from ..database.database import RefreshToken,get_db,User
 from bcrypt import hashpw, gensalt,checkpw
 from sqlalchemy.orm import Session
+import base64
 #auhtorization
 load_dotenv()
 SECRET_KEY:str = os.getenv("SECRET_KEY")
@@ -21,17 +22,17 @@ def create_access_token(user_id:int,username:str):
 
 def create_refresh_token(user_id:int,db:Session):
     refresh_token_bytes:bytes = secrets.token_urlsafe(32).encode()
-    n=False
     hashed:bytes = hashpw(refresh_token_bytes,gensalt())
     refresh_token:RefreshToken|None = db.query(RefreshToken).filter(RefreshToken.user_id == user_id).first()
     if refresh_token:
-        RefreshToken.hashed_refresh_token=hashed
+        refresh_token.hashed_refresh_token=hashed.decode()
     else:
         refresh_token=RefreshToken(user_id=user_id,hashed_refresh_token=hashed.decode())
         db.add(refresh_token)
     try:
         db.commit()
         db.refresh(refresh_token)
+        print(f"succesfully added refresh token({refresh_token_bytes.decode()}) for user {user_id}")
     except Exception as e:
         print(e)
         db.rollback()
@@ -48,3 +49,10 @@ def check_token(access_token:str):
         print(e)
         return None
 
+def decode_username(usernameb64:str)-> str:
+    decoded:str = base64.b64decode(usernameb64.encode()).decode()
+    print(f"decoded username {decoded}")
+    return decoded
+def encode_username(username:str)->str:
+    encoded:str = base64.b64encode(username.encode()).decode()
+    return encoded

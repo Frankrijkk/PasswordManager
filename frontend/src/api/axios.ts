@@ -20,14 +20,13 @@ async function refreshAccessToken():Promise<String | null>{
     isRefreshing = true;
     const username = localStorage.getItem('username');
     const refreshToken = localStorage.getItem('refresh_token');
-
     refreshPromise = (async () =>{
     if(!username || !refreshToken){
         return null;
     }
     try {
         const response = await axios.post(`${apiBase}/refresh`, {
-            username,
+            username:username,
             refresh_token: refreshToken
         });
         const data = response.data;

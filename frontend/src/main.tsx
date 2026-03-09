@@ -1,15 +1,17 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
+import '@mantine/core/styles.css'
 import App from './App.tsx'
 import {AuthProvider} from "./store/AuthContext.tsx";
-import {MantineProvider} from "@mantine/core";
-
+import {createTheme, MantineProvider} from "@mantine/core";
+const theme=createTheme({
+    primaryColor:'gray',
+})
 createRoot(document.getElementById('root')!).render(
-    <MantineProvider>
+    <MantineProvider theme={theme} defaultColorScheme={"dark"}>
         <StrictMode>
             <AuthProvider>
-                <App />
+                <App  />
             </AuthProvider>
         </StrictMode>
     </MantineProvider>
