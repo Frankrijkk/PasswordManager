@@ -9,5 +9,10 @@ export async function get_profile_picture(username:string):Promise<string> {
 export async function post_profile_picture(username:string,file:File){
     const formData=new FormData();
     formData.append('file',file)
-    return api.post(`/profile/${username}/post_profile_picture`,formData)
+    return await api.post(`/profile/${username}/post_profile_picture`,formData)
+}
+
+export async function change_password(username:string,newPassword:string){
+    return await api.post(`/profile/${username}/change_password`,newPassword)
+
 }

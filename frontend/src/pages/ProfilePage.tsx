@@ -1,7 +1,21 @@
-import {get_profile_picture, post_profile_picture} from "../api/profile.ts";
+import {change_password, get_profile_picture, post_profile_picture} from "../api/profile.ts";
 import {useEffect, useState} from "react";
+import {useForm} from "@mantine/form";
 import {useParams} from "react-router-dom";
-import {Avatar, Button, Container, Divider, Group, Input, Loader, Paper, Stack, Text, Title} from "@mantine/core";
+import {
+    Avatar,
+    Button,
+    Container,
+    Divider,
+    Group,
+    Input,
+    Loader,
+    Paper,
+    PasswordInput,
+    Stack,
+    Text,
+    Title
+} from "@mantine/core";
 
 
 export function ProfilePage(){
@@ -39,12 +53,20 @@ export function ProfilePage(){
         try{
             await post_profile_picture(username,file)
         }catch (err){
-            alert("Upload failed");
+            alert("Upload failed: "+err);
         }finally{
             setLoading(false);
         }
-        RefreshAvatar()
-    }}
+        RefreshAvatar();
+
+    }
+    }
+    const form = useForm({initialValues:{newPassword:''}});
+    const handlePasswordChange = form.onSubmit(async (values)=>{
+        if (username) {
+            await change_password(username, values.newPassword);
+        }
+    });
     return (<Container size={"sm"} my={40}>
             <Paper withBorder shadow={"md"} p={"xl"} radius={"md"}>
                 <Stack gap={"lg"}>
@@ -79,9 +101,14 @@ export function ProfilePage(){
                         </Stack>
                     </Group>
                     <Divider/>
+                    <form onSubmit={handlePasswordChange} >
                     <Stack gap={"md"}>
                         <Title order={4}>Security</Title>
+			<PasswordInput label= "Change Password" placeholder={"Enter your new password"} {...form.getInputProps('password')} required />
+			<Button type={"submit"}>Save Changes</Button>
+
                     </Stack>
+                    </form>
                 </Stack>
             </Paper>
 
