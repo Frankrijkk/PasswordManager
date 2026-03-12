@@ -2,6 +2,7 @@ import {change_password, get_profile_picture, post_profile_picture} from "../api
 import {useEffect, useState} from "react";
 import {useForm} from "@mantine/form";
 import {useParams} from "react-router-dom";
+
 import {
     Avatar,
     Button,
@@ -16,6 +17,7 @@ import {
     Text,
     Title
 } from "@mantine/core";
+import {Base64} from "js-base64";
 
 
 export function ProfilePage(){
@@ -63,8 +65,14 @@ export function ProfilePage(){
     }
     const form = useForm({initialValues:{newPassword:''}});
     const handlePasswordChange = form.onSubmit(async (values)=>{
+        const newPass:string = Base64.encode(values.newPassword);
         if (username) {
-            await change_password(username, values.newPassword);
+            try{
+                await change_password(username, newPass);
+                alert("succesfully changed password")
+            }catch (err){
+                alert("Failed to change password")
+            }
         }
     });
     return (<Container size={"sm"} my={40}>
@@ -104,7 +112,7 @@ export function ProfilePage(){
                     <form onSubmit={handlePasswordChange} >
                     <Stack gap={"md"}>
                         <Title order={4}>Security</Title>
-			<PasswordInput label= "Change Password" placeholder={"Enter your new password"} {...form.getInputProps('password')} required />
+			<PasswordInput label= "Change Password" placeholder={"Enter your new password"} {...form.getInputProps('newPassword')} required />
 			<Button type={"submit"}>Save Changes</Button>
 
                     </Stack>

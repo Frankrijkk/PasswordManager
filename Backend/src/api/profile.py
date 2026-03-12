@@ -1,13 +1,22 @@
 import os
 import shutil
 
+from bcrypt import gensalt, hashpw
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBearer,HTTPAuthorizationCredentials
 import base64
+
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
 from .middleware import check_token
+from ..database.database import get_db,User
+
 UPLOAD_DIR="uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+class Password(BaseModel):
+    newPassword: str
 
 profileRouter = APIRouter()
 security = HTTPBearer()
@@ -40,3 +49,26 @@ async def upload_image(base64_id:str,file:UploadFile,credentials:HTTPAuthorizati
     with open(path, "wb") as f:
         shutil.copyfileobj(file.file, f)
     return {"status":"uploaded"}
+
+@profileRouter.post("/profile/{base64_id}/change_password")
+async def change_password(base64_id:str,newPassword:Password,credentials:HTTPAuthorizationCredentials=Depends(security),db:Session =Depends(get_db)):
+    token:str = credentials.credentials
+    decoded_password:str = base64.b64decode(newPassword.newPassword).decode().strip()
+    username: str = check_token(token)
+    if username is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    decoded_user: str = base64.b64decode(base64_id).decode().strip()
+    user :User|None = db.query(User).filter(User.username == decoded_user).first()
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    phash:str = hashpw(decoded_password.encode(),gensalt()).decode()
+    user.password_hash= phash
+    try:
+        db.commit()
+        db.refresh(user)
+    except Exception as e:
+        print("couldn't change password")
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.close()
+    return "successfully changed password"
