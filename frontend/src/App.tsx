@@ -1,12 +1,20 @@
-import {HashRouter, Routes, Route} from 'react-router-dom'
+import {HashRouter, Routes, Route, Navigate} from 'react-router-dom'
 import './App.css'
 import Login from "./pages/Login.tsx"
 import Register from "./pages/Register.tsx"
 import PrivateRoute from "./routes/PrivateRoute.tsx";
-import {HomePage} from "./pages/HomePage.tsx";
+import PasswordDashboard from "./pages/HomePage.tsx";
 import {ProfilePage} from "./pages/ProfilePage.tsx";
 import AppShellLayout from "./components/AppShellLayout.tsx";
+function PasswordRedirect(){
+    const username = localStorage.getItem('username')
+    if (username){
+        return <Navigate to={`/passwords/${username}`} replace />
+    }
+    return <Navigate to="/login" replace />
+}
 function App() {
+
   return (
     <HashRouter>
         <Routes>
@@ -15,7 +23,8 @@ function App() {
 
             <Route element={<PrivateRoute/>}>
                 <Route element={<AppShellLayout/>}>
-                <Route path='/' element={<HomePage/>} />
+                    <Route index element={<PasswordRedirect/>}/>
+                <Route path='/passwords/:username' element={<PasswordDashboard/>} />
                 <Route path='/profile/:username' element={<ProfilePage/>} />
             </Route>
             </Route>

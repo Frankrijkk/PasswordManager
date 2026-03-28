@@ -12,7 +12,7 @@ export async function post_profile_picture(username:string,file:File){
     return await api.post(`/profile/${username}/post_profile_picture`,formData)
 }
 
-export async function change_password(username:string,newPassword:string){
-    return await api.post(`/profile/${username}/change_password`, {newPassword})
+export async function change_password(endpoint:string,username:string,newPassword:string){
+    return await api.post(`/profile/${endpoint}/change_password`, {newPassword,username})
 
 }

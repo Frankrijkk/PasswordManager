@@ -25,6 +25,8 @@ class Password(Base):
     __tablename__ = "passwords"
     id= Column(Integer,primary_key=True,index=True)
     userid = Column(Integer,nullable=False)
+    service = Column(String,nullable=False)
+    email = Column(String,nullable=False)
     password = Column(String,nullable=False)
 
 class RefreshToken(Base):

@@ -12,6 +12,7 @@
   "dependencies": {
     "@mantine/core": "^8.3.15",
     "@mantine/form": "^8.3.15",
+    "@tabler/icons-react": "^3.40.0",
     "axios": "^1.13.6",
     "js-base64": "^3.7.8",
     "react": "^19.2.0",

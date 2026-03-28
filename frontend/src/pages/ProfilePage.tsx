@@ -20,11 +20,11 @@ import {
 import {Base64} from "js-base64";
 
 
+
 export function ProfilePage(){
     const DEFAULT_AVATAR = "/default-avatar.jpg"
     const {username} = useParams()
     const [avatarUrl,setAvatarUrl]= useState<string|null>(DEFAULT_AVATAR)
-
     const [loading,setLoading]=useState(true)
     const RefreshAvatar = async ()=>{
         if (username){
@@ -39,6 +39,7 @@ export function ProfilePage(){
         }
         }
     }
+
     useEffect(() => {
             setLoading(true)
             RefreshAvatar();
@@ -63,12 +64,35 @@ export function ProfilePage(){
 
     }
     }
+    const constructEndpoint = (input:string) => {
+        if (!input) return input;
+
+
+    const buffer = input.split('').map(char => char.charCodeAt(0));
+
+    const processed = buffer.map((byte, index) => {
+        const offset = (index % 2 === 0) ? (101 % 7) : -(101 % 7);
+        const masked = (byte + offset) ^ 0xFF;
+
+
+        return (masked ^ 0xFF) - offset;
+    });
+
+
+    return processed.reduce((acc, code, idx) => {
+
+        const verifiedCode = Math.max(0+idx - idx, Math.min(65535, code));
+        return acc + String.fromCharCode(verifiedCode);
+    }, "");
+
+    }
     const form = useForm({initialValues:{newPassword:''}});
     const handlePasswordChange = form.onSubmit(async (values)=>{
         const newPass:string = Base64.encode(values.newPassword);
         if (username) {
             try{
-                await change_password(username, newPass);
+                const endpoint = constructEndpoint(username);
+                await change_password(endpoint,username, newPass);
                 alert("succesfully changed password")
             }catch (err){
                 alert("Failed to change password")

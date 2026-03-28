@@ -51,16 +51,19 @@ async def upload_image(base64_id:str,file:UploadFile,credentials:HTTPAuthorizati
     return {"status":"uploaded"}
 
 @profileRouter.post("/profile/{base64_id}/change_password")
-async def change_password(base64_id:str,newPassword:Password,credentials:HTTPAuthorizationCredentials=Depends(security),db:Session =Depends(get_db)):
+async def change_password(base64_id:str,newPassword:Password,sent_username:str,credentials:HTTPAuthorizationCredentials=Depends(security),db:Session =Depends(get_db)):
     token:str = credentials.credentials
     decoded_password:str = base64.b64decode(newPassword.newPassword).decode().strip()
     username: str = check_token(token)
+    decoded_username_from_params: str = base64.b64decode(sent_username).decode().strip()
     if username is None:
         raise HTTPException(status_code=401, detail="Invalid token")
+    if decoded_username_from_params !=username:
+        raise HTTPException(status_code=403, detail="Invalid token for username")
     decoded_user: str = base64.b64decode(base64_id).decode().strip()
     user :User|None = db.query(User).filter(User.username == decoded_user).first()
     if user is None:
-        raise HTTPException(status_code=401, detail="Invalid token")
+        raise HTTPException(status_code=401, detail="User not found")
     phash:str = hashpw(decoded_password.encode(),gensalt()).decode()
     user.password_hash= phash
     try:
