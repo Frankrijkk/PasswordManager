@@ -24,7 +24,7 @@ export default function Register() {
     })
     return (
         <Container size={420} my="xl" bg={"#242424"}>
-            <Title ta="center">Super password manager</Title>
+            <Title ta="center">GekVault</Title>
             <Paper withBorder shadow="md" p="lg" mt="lg" radius="md">
                 <form onSubmit={handleSubmit}>
                     <Stack>
