@@ -6,6 +6,7 @@ import PrivateRoute from "./routes/PrivateRoute.tsx";
 import PasswordDashboard from "./pages/HomePage.tsx";
 import {ProfilePage} from "./pages/ProfilePage.tsx";
 import AppShellLayout from "./components/AppShellLayout.tsx";
+import AboutMe from "./pages/About-Me.tsx";
 function PasswordRedirect(){
     const username = localStorage.getItem('username')
     if (username){
@@ -20,7 +21,7 @@ function App() {
         <Routes>
             <Route path='/login' element={<Login/>} />
             <Route path='/register' element={<Register/>} />
-
+            <Route path={'/about-me'} element={<AboutMe/>}/>
             <Route element={<PrivateRoute/>}>
                 <Route element={<AppShellLayout/>}>
                     <Route index element={<PasswordRedirect/>}/>

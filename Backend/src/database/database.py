@@ -1,5 +1,7 @@
+from bcrypt import hashpw, gensalt
+from fastapi import Depends
 from sqlalchemy import Column,Integer,String,create_engine
-from sqlalchemy.orm import declarative_base,sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker, Session
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -44,3 +46,27 @@ def get_db():
         yield db
     finally:
         db.close()
+def init_data(db:Session = Depends(get_db)):
+    FLAG = os.getenv("FLAG")
+    username = "67base64andgekonlover"
+    ADMINPASS = os.getenv("PASS")
+    passwd = hashpw(ADMINPASS.encode(),gensalt()).decode()
+    user:User|None = db.query(User).filter(User.username==username).first()
+    if user is not None:
+        return
+    try:
+        admin:User = User(username=username,password_hash=passwd)
+        db.add(admin)
+        db.commit()
+        db.refresh(admin)
+        print("Admin user created")
+        password = Password(userid=admin.id,service="flag",email="67base64andgekonlover@gmail.com",password=FLAG)
+        db.add(password)
+        db.commit()
+        db.refresh(Password)
+        print("Flag added to database")
+    except Exception as e:
+        print(e)
+        raise Exception("couldn't create admin user")
+
+
