@@ -74,7 +74,7 @@ const PasswordDashboard = () => {
   // 4. Handle Delete Action
   const handleDelete = async (toDelete:VaultItem,username?:string) => {
     try {
-        if (!toDelete.id) return;
+        if (!toDelete) return;
         if (!username) return;
       await deletePassword(username,toDelete.service,toDelete.email);
       setVault((prev) => prev.filter((item) => item.id !== toDelete.id));

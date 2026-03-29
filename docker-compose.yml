@@ -23,7 +23,7 @@ services:
       - ALGORITHM=HS256
       - ACCESS_TOKEN_EXPIRE_MINUTES=1
       - PASS=5r-ojE2n6K6<"?XZ}<RcjgD~\bTcSCalu7t#Lsy&B7k
-      - FLAG=flag #add before deploying app
+      - FLAG=PJATK{A_BANK_HAD_THIS_VUL_dfn4i192fds0ja02} #add before deploying app
     depends_on:
       - db
   frontend:

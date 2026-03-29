@@ -35,6 +35,8 @@ async def get_picture(base64_id: str,credentials:HTTPAuthorizationCredentials=De
     path = os.path.join(UPLOAD_DIR,decoded_user)
     if not os.path.exists(path):
         raise HTTPException(status_code=404,detail="File not found")
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404,detail="File not found")
     return FileResponse(path)
 
 @profileRouter.post("/profile/{base64_id}/post_profile_picture")

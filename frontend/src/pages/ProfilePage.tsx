@@ -52,15 +52,25 @@ export function ProfilePage(){
         if (username){
         const file = e.target.files?.[0];
         if(!file) return;
+        if (file.size > 5*1024*1024){
+            alert("Upload failed: File too big")
+            return
+        }
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+          alert("Only JPG, PNG, and WebP files are allowed.");
+          return;
+        }
         setLoading(true)
         try{
             await post_profile_picture(username,file)
+            RefreshAvatar();
         }catch (err){
             alert("Upload failed: "+err);
         }finally{
             setLoading(false);
         }
-        RefreshAvatar();
+
 
     }
     }

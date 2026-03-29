@@ -33,7 +33,7 @@ async def add_password(base64_id:str,password_info:PasswordInfo,credentials:HTTP
     user:User|None = db.query(User).filter(User.username==username).first()
     if user is None:
         raise HTTPException(status_code=404,detail="User not found")
-    p:Password|None = db.query(Password).filter(Password.service==password_info.service and Password.email==password_info.email).first()
+    p:Password|None = db.query(Password).filter(Password.userid == user.id and Password.service==password_info.service and Password.email==password_info.email).first()
     if p is not None:
         raise HTTPException(status_code=409,detail="Password already exists")
     password:Password = Password(userid=user.id,service=password_info.service,email=password_info.email,password=password_info.password)
