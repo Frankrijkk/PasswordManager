@@ -17,4 +17,4 @@ RUN pip install --upgrade pip && \
 COPY . .
 EXPOSE 8000
 
-CMD ["gunicorn", "-w", "4", "-k", "uvicorn.workers.UvicornWorker", "src.server:app", "--bind", "0.0.0.0:8000"]
+CMD sh -c "python src/init_script.py && gunicorn -w 4 -k uvicorn.workers.UvicornWorker src.server:app --bind 0.0.0.0:8000"

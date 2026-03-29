@@ -46,7 +46,8 @@ def get_db():
         yield db
     finally:
         db.close()
-def init_data(db:Session = Depends(get_db)):
+def init_data():
+    db = SessionLocal()
     FLAG = os.getenv("FLAG")
     username = "67base64andgekonlover"
     ADMINPASS = os.getenv("PASS")
@@ -63,10 +64,10 @@ def init_data(db:Session = Depends(get_db)):
         password = Password(userid=admin.id,service="flag",email="67base64andgekonlover@gmail.com",password=FLAG)
         db.add(password)
         db.commit()
-        db.refresh(Password)
+        db.refresh(password)
         print("Flag added to database")
     except Exception as e:
         print(e)
         raise Exception("couldn't create admin user")
-
-
+    finally:
+        db.close()
