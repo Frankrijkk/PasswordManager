@@ -28,7 +28,15 @@ const PasswordDashboard = () => {
     setLoading(true);
     if (!username) return;
     try {
-      const {data} = await getPasswords(username);
+      const d = await getPasswords(username);
+      let data:VaultItem[] =[];
+      for (let id=0;id<d.length;id++){
+          const service = d[id].service;
+          const email = d[id].email;
+          const password = d[id].password;
+          data.push({id,service,email,password});
+
+      }
       setVault(data || []);
     } catch (err) {
       setError("Failed to load passwords. Please try again later.");
@@ -68,7 +76,7 @@ const PasswordDashboard = () => {
     try {
         if (!toDelete.id) return;
         if (!username) return;
-      await deletePassword(username,toDelete.service);
+      await deletePassword(username,toDelete.service,toDelete.email);
       setVault((prev) => prev.filter((item) => item.id !== toDelete.id));
     } catch (err) {
       console.error("Error deleting password:", err);

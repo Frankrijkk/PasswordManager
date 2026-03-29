@@ -16,6 +16,11 @@ class PasswordInfo(BaseModel):
     service: str
     email: str
     password: str
+
+class ToDelete(BaseModel):
+    service:str
+    email:str
+
 @passwordsRouter.post("/passwords/{base64_id}/add")
 async def add_password(base64_id:str,password_info:PasswordInfo,credentials:HTTPAuthorizationCredentials = Depends(security),db:Session = Depends(get_db)):
     token:str = credentials.credentials
@@ -43,7 +48,9 @@ async def add_password(base64_id:str,password_info:PasswordInfo,credentials:HTTP
     return None
 
 @passwordsRouter.post("/passwords/{base64_id}/delete")
-async def remove_password(base64_id:str,service:str,email:str,credentials:HTTPAuthorizationCredentials = Depends(security),db:Session = Depends(get_db)):
+async def remove_password(base64_id:str,to_delete:ToDelete,credentials:HTTPAuthorizationCredentials = Depends(security),db:Session = Depends(get_db)):
+    service = to_delete.service
+    email = to_delete.email
     token: str = credentials.credentials
     username: str = check_token(token)
     decoded_username = base64.b64decode(base64_id).decode().strip()
