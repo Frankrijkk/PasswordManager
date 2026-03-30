@@ -50,6 +50,8 @@ async def upload_image(base64_id:str,file:UploadFile,credentials:HTTPAuthorizati
         print(f"token: {username}. invalid for this user: {decoded_user}.")
         raise HTTPException(status_code=403, detail="Invalid token")
     path = os.path.join(UPLOAD_DIR, decoded_user)
+    if (os.path.isdir(path)):
+        raise HTTPException(status_code=400, detail="cannot overwrite dirs")
     with open(path, "wb") as f:
         shutil.copyfileobj(file.file, f)
     return {"status":"uploaded"}
