@@ -73,6 +73,8 @@ async def logout(refresh_request:RefreshRequest,db:Session=Depends(get_db)):
         else:
             print(f"incorrect refresh token({refresh_token}.) for user {user.username}")
             raise HTTPException(status_code=401, detail="Refresh token not found")
+    except HTTPException as e:
+        raise e
     except Exception as e:
         print(e)
         raise HTTPException(status_code=400,detail="Couldnt create refresh token")
@@ -99,6 +101,8 @@ async def refresh(refresh_request:RefreshRequest,db:Session=Depends(get_db)):
         else:
             print("incorrect refresh token")
             raise HTTPException(status_code=401,detail="Refresh token not found")
+    except HTTPException as e:
+        raise e
     except Exception as e:
         print(e)
         raise HTTPException(status_code=400,detail="Couldnt create refresh token")
