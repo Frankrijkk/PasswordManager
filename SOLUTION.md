@@ -1,22 +1,20 @@
-INTENDED SOLUTOIN FOR THE CTF TASK:
+# Solution
 
-1 user sees robots.txt
-2 user sees the unlisted #/about-me endpoint
-3 user reads the about me from which he knows the name of the admin account
-4 user makes an account 
-5 user sees weird base64 symbols in urls and requests and decodes the to see his username
-6 user tests different endpoints with the admin account base64 encoded 
-7 user gets a positive response when changing the url of the change password requests
-8 user logs in to the admin account with the password he set
-9 user sees the flag as one of the passwords and submits it
+> Spoilers for the Password Manager CTF challenge.
 
-POSSIBLE FORKS/HINT LOCATIONS:
-a) DOWNLOADING SOURCE CODE 
-1 Hints towards source code downloading in about-me (server.py filename and backend structure)
-2 user can make accounts with the names ../src/<file>, for example ../src/server.py to download source code file from backend when downloading the profile picture
-3 User sees how the app work and can reverse engineer the solution (much more time)
+**Goal:** log in as the admin and read the flag stored in the admin's vault.
 
-b)
-1 user logs into admins e mail account (XD) and sees a hint in one of the e mails to check the requests
-2 the password is a concatanation of a very popular login and password for the Virtual machines on pjatk - no hints towards it, a cool easter egg if someone finds it
+## Intended path
 
+1. **Reconnaissance:** `robots.txt` disallows the unlisted route `/#/about-me`.
+2. **Information disclosure:** the About Me page reveals the developer's nickname. That is the admin username, `67base64andgekonlover`.
+3. **Registration:** the player creates an account and notices base64 strings in URLs and requests. These decode to their own username.
+4. **Endpoint testing:** the player replaces their base64 username with the admin's in different requests.
+5. **Broken access control (IDOR):** `POST /profile/{user}/change_password` checks the token against the username in the request **body**. It changes the password of the user named in the **URL**. Putting the admin's base64 username in the URL sets a new admin password.
+6. **Account takeover:** the player logs in as the admin with that password. The flag is listed as one of the vault entries.
+
+## Alternative path: source code disclosure (path traversal)
+
+- The About Me page hints at the backend layout (`src/server.py`, an uploads folder) and mentions a "source code download" bug.
+- Profile pictures are stored at `uploads/<username>` with no sanitisation. Registering a user named e.g. `../src/server.py` and downloading the profile picture returns that file.
+- With the source code, the player can work out the IDOR above. This route takes longer.
